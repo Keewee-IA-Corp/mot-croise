@@ -1,5 +1,11 @@
 # Changelog
 
+## MCO-20261208-132015-6 — Recommencer la grille en cours
+
+- `index.html` : bouton « Reset » entre « Check » et « New grid ».
+- `assets/js/main.js` : nouvelle fonction `resetGrid()` qui efface toutes les lettres saisies en gardant la même grille (mêmes mots, mêmes définitions), supprime les signalements de lettres fausses, rend de nouveau modifiable une grille déjà réussie (cases déverrouillées, bouton « Check » réactivé) et l'annonce dans la zone `aria-live`.
+- Mise à jour du `README.md`.
+
 ## MCO-20261208-132015-5 — Générer une nouvelle grille à partir de la liste de mots
 
 - `index.html` : bouton « New grid » à côté de « Check ».

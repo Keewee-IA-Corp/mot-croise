@@ -1,7 +1,7 @@
 /*
  * main.js — Affichage de la grille et des définitions (dessin dans le DOM), sélection, saisie
- * vérification (bouton « Check », lettres fausses, message de réussite) et nouvelle grille
- * (bouton « New grid », qui remet toute la partie à zéro).
+ * vérification (bouton « Check », lettres fausses, message de réussite), recommencer la même
+ * grille (bouton « Reset ») et nouvelle grille (bouton « New grid », qui remet toute la partie à zéro).
  * La logique (génération de la grille, numérotation, mots, lettres tapées, comparaison
  * avec la solution) est dans grille.js.
  */
@@ -488,6 +488,38 @@ function newGrid() {
   }
 }
 
+/*
+ * Bouton « Reset » : efface toutes les lettres tapées et reprend la même grille
+ * (mêmes mots, mêmes définitions). Les signalements de lettres fausses disparaissent,
+ * et une grille réussie redevient modifiable.
+ */
+function resetGrid() {
+  if (!puzzleCells.length) {
+    return;
+  }
+  clearWrongMarks();
+  playerLetters = createLetterGrid();
+  cellInputs.forEach(function (line) {
+    line.forEach(function (input) {
+      if (input) {
+        input.value = "";
+        input.readOnly = false;
+        input.removeAttribute("aria-readonly");
+      }
+    });
+  });
+  puzzleSolved = false;
+  var grid = document.querySelector(".grid");
+  if (grid) {
+    grid.classList.remove("grid--solved");
+  }
+  var checkButton = document.getElementById("check-button");
+  if (checkButton) {
+    checkButton.disabled = false;
+  }
+  showMessage("The grid has been reset. All your letters were cleared.", "info");
+}
+
 document.addEventListener("DOMContentLoaded", function () {
   if (!startNewPuzzle()) {
     return;
@@ -496,6 +528,10 @@ document.addEventListener("DOMContentLoaded", function () {
   var checkButton = document.getElementById("check-button");
   if (checkButton) {
     checkButton.addEventListener("click", checkGrid);
+  }
+  var resetButton = document.getElementById("reset-button");
+  if (resetButton) {
+    resetButton.addEventListener("click", resetGrid);
   }
   var newGridButton = document.getElementById("new-grid-button");
   if (newGridButton) {
