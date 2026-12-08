@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crossword</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1 class="site-title">Crossword</h1>
+    <p class="site-subtitle">A 15×15 English crossword puzzle</p>
+  </header>
+
+  <main class="game">
+    <section class="board" aria-labelledby="board-title">
+      <h2 id="board-title" class="visually-hidden">Puzzle grid</h2>
+      <!-- La grille est construite par assets/js/main.js à partir de assets/js/grille.js -->
+      <div id="grid-container" class="grid-container"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Crossword — MCO project</p>
+  </footer>
+
+  <script src="assets/js/grille.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
