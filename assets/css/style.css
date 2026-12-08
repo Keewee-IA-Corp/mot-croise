@@ -7,9 +7,9 @@
   --color-cell: #ffffff;
   --color-cell-black: #1d1d1f;
   --color-grid-line: #1d1d1f;
-  --color-highlight: #ffd966;
+  --color-highlight: #d4e8f9; /* bleu clair : mot sélectionné (texte foncé : contraste ≈ 13:1) */
   --color-hover: #e8eef5;
-  --color-active-cell: #f5b041;
+  --color-active-cell: #8fbfe8; /* bleu plus soutenu : case active (texte foncé : contraste ≈ 8,6:1) */
   --color-error: #b00020;
   --color-error-bg: #fde8eb;
   --color-success: #1e6b34;

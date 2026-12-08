@@ -1,5 +1,10 @@
 # Changelog
 
+## MCO-20261208-135043 — Colorer en bleu le mot sélectionné dans la grille
+
+- `assets/css/style.css` : le mot sélectionné est surligné en bleu clair (`--color-highlight: #d4e8f9`) au lieu du jaune, et la case active du mot passe d'orange à un bleu plus soutenu (`--color-active-cell: #8fbfe8`) pour rester distincte. La définition sélectionnée dans la liste, qui partage la même variable, devient bleue elle aussi.
+- Contraste du texte foncé (#1d1d1f) : ≈ 13:1 sur le bleu clair, ≈ 8,6:1 sur la case active.
+
 ## MCO-20261208-132015-7 — Chronométrer la partie et afficher le temps de réussite
 
 - `index.html` : affichage du chronomètre « Time: 0:00 » au-dessus de la grille (`role="timer"`, non annoncé à chaque seconde).
