@@ -1,6 +1,7 @@
 /*
  * main.js — Affichage de la grille et des définitions (dessin dans le DOM), sélection, saisie
- * et vérification (bouton « Check », lettres fausses, message de réussite).
+ * vérification (bouton « Check », lettres fausses, message de réussite) et nouvelle grille
+ * (bouton « New grid », qui remet toute la partie à zéro).
  * La logique (génération de la grille, numérotation, mots, lettres tapées, comparaison
  * avec la solution) est dans grille.js.
  */
@@ -434,23 +435,31 @@ function showStatus(message) {
   }
 }
 
-document.addEventListener("DOMContentLoaded", function () {
+var DEFAULT_STATUS = "Select a square or a clue, then type letters.";
+
+/*
+ * Génère une nouvelle grille à partir de WORD_LIST et l'affiche.
+ * Tout l'état de la partie précédente est remis à zéro : lettres tapées,
+ * cases signalées fausses, sélection, grille réussie, messages.
+ */
+function startNewPuzzle() {
   var container = document.getElementById("grid-container");
   if (!container) {
-    return;
+    return null;
   }
   var puzzle = buildPuzzle(WORD_LIST);
+
   entriesByCell = indexEntriesByCell(puzzle);
   playerLetters = createLetterGrid();
   puzzleCells = puzzle.cells;
   wrongCells = createMatrix(false);
   puzzleSolved = false;
-  renderGrid(container, puzzle.cells);
+  selectedEntry = null;
+  activeCell = null;
+  activeDirection = "across";
+  pointerOnActiveCell = false;
 
-  var checkButton = document.getElementById("check-button");
-  if (checkButton) {
-    checkButton.addEventListener("click", checkGrid);
-  }
+  renderGrid(container, puzzle.cells);
 
   clueButtons = {};
   var acrossList = document.getElementById("clues-across");
@@ -460,5 +469,36 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   if (downList) {
     renderClueList(downList, puzzle.down);
+  }
+
+  var checkButton = document.getElementById("check-button");
+  if (checkButton) {
+    checkButton.disabled = false;
+  }
+  showStatus(DEFAULT_STATUS);
+  return puzzle;
+}
+
+/* Bouton « New grid » : nouvelle grille, et annonce dans la zone de message. */
+function newGrid() {
+  var puzzle = startNewPuzzle();
+  if (puzzle) {
+    showMessage("New grid ready: " + puzzle.across.length + " words across and " +
+      puzzle.down.length + " words down.", "info");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  if (!startNewPuzzle()) {
+    return;
+  }
+
+  var checkButton = document.getElementById("check-button");
+  if (checkButton) {
+    checkButton.addEventListener("click", checkGrid);
+  }
+  var newGridButton = document.getElementById("new-grid-button");
+  if (newGridButton) {
+    newGridButton.addEventListener("click", newGrid);
   }
 });

@@ -205,11 +205,12 @@ body {
   border-left: 4px solid var(--color-accent);
 }
 
-/* Bouton « Check » et message de vérification */
+/* Boutons « Check » / « New grid » et message de vérification */
 .controls {
   max-width: var(--grid-max-width);
   margin: var(--space-s) auto 0;
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-s);
 }
 
@@ -228,6 +229,16 @@ body {
 .button:hover {
   background: var(--color-surface);
   color: var(--color-accent);
+}
+
+/* Bouton secondaire (« New grid ») : contour seul, pour le distinguer de « Check » */
+.button--secondary {
+  background: var(--color-surface);
+  color: var(--color-accent);
+}
+
+.button--secondary:hover {
+  background: var(--color-hover);
 }
 
 .button:focus-visible {

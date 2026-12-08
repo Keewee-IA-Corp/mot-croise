@@ -1,5 +1,12 @@
 # Changelog
 
+## MCO-20261208-132015-5 — Générer une nouvelle grille à partir de la liste de mots
+
+- `index.html` : bouton « New grid » à côté de « Check ».
+- `assets/js/main.js` : nouvelle fonction `startNewPuzzle()` (utilisée au chargement de la page et par le bouton) qui génère une grille 15×15 à partir de `WORD_LIST`, affiche la grille et les définitions Across / Down, et remet la partie à zéro : lettres tapées, signalements de lettres fausses, sélection, état « grille réussie » (cases déverrouillées, bouton « Check » réactivé) et messages. Le bouton annonce la nouvelle grille dans la zone `aria-live`.
+- `assets/css/style.css` : style du bouton secondaire (`button--secondary`), boutons qui passent à la ligne sur petit écran.
+- Mise à jour du `README.md`.
+
 ## MCO-20261208-132015-4 — Vérifier les lettres et détecter la grille complète
 
 - `assets/js/grille.js` : fonctions de vérification sans accès au DOM (`findWrongCells`, `isGridFull`, `isGridSolved`) ; les cases vides ne comptent pas comme fausses.
