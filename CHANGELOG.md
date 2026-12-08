@@ -1,5 +1,12 @@
 # Changelog
 
+## MCO-20261208-132015-7 — Chronométrer la partie et afficher le temps de réussite
+
+- `index.html` : affichage du chronomètre « Time: 0:00 » au-dessus de la grille (`role="timer"`, non annoncé à chaque seconde).
+- `assets/js/main.js` : chronomètre (`startTimer`, `stopTimer`, `resetTimer`, `formatTime`) qui démarre à 0:00 à la première lettre saisie, s'arrête quand la grille est réussie, et revient à 0:00 en attendant la première lettre après « Reset » ou « New grid ». Le message de réussite affiche le temps au format m:ss (ex. « You solved the crossword in 4:07. »).
+- `assets/css/style.css` : style du chronomètre (chiffres à chasse fixe pour éviter qu'ils bougent).
+- Mise à jour du `README.md`.
+
 ## MCO-20261208-132015-6 — Recommencer la grille en cours
 
 - `index.html` : bouton « Reset » entre « Check » et « New grid ».

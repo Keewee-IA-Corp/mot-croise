@@ -84,6 +84,22 @@ body {
   margin: 0 auto;
 }
 
+/* Chronomètre au-dessus de la grille */
+.timer {
+  max-width: var(--grid-max-width);
+  margin: 0 auto var(--space-s);
+  text-align: right;
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.timer__value {
+  display: inline-block;
+  min-width: 3.5em;
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Grille : 15 colonnes égales, cases carrées, jamais plus large que l'écran */
 .grid {
   width: 100%;

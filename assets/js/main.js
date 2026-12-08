@@ -1,7 +1,8 @@
 /*
  * main.js — Affichage de la grille et des définitions (dessin dans le DOM), sélection, saisie
  * vérification (bouton « Check », lettres fausses, message de réussite), recommencer la même
- * grille (bouton « Reset ») et nouvelle grille (bouton « New grid », qui remet toute la partie à zéro).
+ * grille (bouton « Reset ») et nouvelle grille (bouton « New grid », qui remet toute la partie à zéro),
+ * chronomètre (démarre à la première lettre, s'arrête à la réussite, revient à 0:00 avec Reset / New grid).
  * La logique (génération de la grille, numérotation, mots, lettres tapées, comparaison
  * avec la solution) est dans grille.js.
  */
@@ -28,6 +29,66 @@ var pointerOnActiveCell = false;
 var puzzleCells = [];    // puzzleCells[row][col] → case de la grille (avec sa solution)
 var wrongCells = [];     // wrongCells[row][col] → true si la case est signalée fausse
 var puzzleSolved = false;
+
+var timerStart = null;   // instant (ms) de la première lettre saisie, null si le chronomètre attend
+var timerElapsed = 0;    // secondes écoulées (figées à la réussite)
+var timerInterval = null;
+
+/* ---------- Chronomètre ---------- */
+
+/* Formate une durée en secondes au format m:ss (ex. 0:00, 3:07, 12:45). */
+function formatTime(totalSeconds) {
+  var minutes = Math.floor(totalSeconds / 60);
+  var seconds = totalSeconds % 60;
+  return minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
+}
+
+function renderTimer() {
+  var display = document.getElementById("timer");
+  if (display) {
+    display.textContent = formatTime(timerElapsed);
+  }
+}
+
+function updateTimer() {
+  if (timerStart !== null) {
+    timerElapsed = Math.floor((Date.now() - timerStart) / 1000);
+  }
+  renderTimer();
+}
+
+/* Démarre le chronomètre à 0:00 (sans effet s'il tourne déjà). */
+function startTimer() {
+  if (timerStart !== null) {
+    return;
+  }
+  timerStart = Date.now();
+  timerElapsed = 0;
+  renderTimer();
+  timerInterval = setInterval(updateTimer, 250);
+}
+
+/* Arrête le chronomètre et fige le temps affiché ; renvoie le temps en secondes. */
+function stopTimer() {
+  updateTimer();
+  if (timerInterval !== null) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+  timerStart = null;
+  return timerElapsed;
+}
+
+/* Remet le chronomètre à 0:00 : il attend la prochaine première lettre. */
+function resetTimer() {
+  if (timerInterval !== null) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+  timerStart = null;
+  timerElapsed = 0;
+  renderTimer();
+}
 
 function renderGrid(container, cells) {
   var table = document.createElement("table");
@@ -240,6 +301,7 @@ function setLetter(row, col, letter) {
   if (changed) {
     setWrongMark(row, col, false);
     if (letter) {
+      startTimer(); // première lettre saisie : le chronomètre démarre à 0:00
       checkCompletion();
     }
   }
@@ -305,6 +367,7 @@ function checkCompletion() {
 /* Grille réussie : message de réussite et cases verrouillées. */
 function finishPuzzle() {
   puzzleSolved = true;
+  var seconds = stopTimer();
   clearWrongMarks();
   cellInputs.forEach(function (line) {
     line.forEach(function (input) {
@@ -322,7 +385,7 @@ function finishPuzzle() {
   if (checkButton) {
     checkButton.disabled = true;
   }
-  showMessage("Congratulations! You solved the crossword.", "success");
+  showMessage("Congratulations! You solved the crossword in " + formatTime(seconds) + ".", "success");
 }
 
 /* Message de vérification (zone aria-live sous le bouton « Check »). */
@@ -458,6 +521,7 @@ function startNewPuzzle() {
   activeCell = null;
   activeDirection = "across";
   pointerOnActiveCell = false;
+  resetTimer();
 
   renderGrid(container, puzzle.cells);
 
@@ -509,6 +573,7 @@ function resetGrid() {
     });
   });
   puzzleSolved = false;
+  resetTimer();
   var grid = document.querySelector(".grid");
   if (grid) {
     grid.classList.remove("grid--solved");

@@ -16,7 +16,7 @@ Ouvrir `index.html` directement dans un navigateur (double-clic), aucune install
 
 - `assets/js/mots.js` : liste des mots (réponses) et de leurs définitions en anglais. Pour ajouter un mot, ajouter une ligne `{ answer: "WORD", clue: "..." }` (majuscules A à Z uniquement).
 - `assets/js/grille.js` : logique de la grille (génération à partir de la liste de mots, cases noires, numérotation, liste des mots Across / Down) et fonctions de saisie (lettres tapées, case suivante d'un mot) et de vérification (lettres fausses, grille pleine, grille réussie). Aucun accès à la page.
-- `assets/js/main.js` : affichage de la grille et des définitions, sélection d'une case ou d'un mot, saisie et effacement des lettres, vérification (bouton « Check », message de réussite), recommencer la même grille (bouton « Reset »), nouvelle grille (bouton « New grid »).
+- `assets/js/main.js` : affichage de la grille et des définitions, sélection d'une case ou d'un mot, saisie et effacement des lettres, vérification (bouton « Check », message de réussite), recommencer la même grille (bouton « Reset »), nouvelle grille (bouton « New grid »), chronomètre.
 - `assets/css/style.css` : feuille de style unique (variables dans `:root`).
 
 ## Comment jouer
@@ -37,7 +37,12 @@ Pour vérifier la grille :
 - corriger ou effacer une lettre signalée retire son signalement ;
 - dès que la dernière case est remplie et que toutes les lettres sont justes (ou au clic sur « Check » si la grille est juste), un message de réussite s'affiche et les cases ne sont plus modifiables.
 
+Chronomètre :
+
+- le temps (« Time ») est affiché au-dessus de la grille ; il démarre à 0:00 à la première lettre saisie et s'arrête quand la grille est réussie ;
+- le message de réussite indique le temps mis, au format m:ss.
+
 Pour rejouer :
 
-- le bouton « Reset » efface toutes les lettres saisies et reprend la même grille depuis le début ; les signalements de lettres fausses et le message de réussite disparaissent ;
-- le bouton « New grid » génère à tout moment une nouvelle grille 15×15 à partir de la liste de mots, avec ses définitions ; les lettres saisies, les signalements et le message de réussite de la grille précédente disparaissent.
+- le bouton « Reset » efface toutes les lettres saisies et reprend la même grille depuis le début ; les signalements de lettres fausses et le message de réussite disparaissent, et le chronomètre revient à 0:00 en attendant la première lettre ;
+- le bouton « New grid » génère à tout moment une nouvelle grille 15×15 à partir de la liste de mots, avec ses définitions ; les lettres saisies, les signalements et le message de réussite de la grille précédente disparaissent, et le chronomètre revient à 0:00 en attendant la première lettre.
