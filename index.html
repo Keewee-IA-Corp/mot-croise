@@ -15,8 +15,22 @@
   <main class="game">
     <section class="board" aria-labelledby="board-title">
       <h2 id="board-title" class="visually-hidden">Puzzle grid</h2>
-      <!-- La grille est construite par assets/js/main.js à partir de assets/js/grille.js -->
+      <!-- La grille est générée par assets/js/grille.js (mots de assets/js/mots.js) et affichée par assets/js/main.js -->
       <div id="grid-container" class="grid-container"></div>
+      <p id="selection-status" class="selection-status" aria-live="polite">Select a clue to highlight its word in the grid.</p>
+    </section>
+
+    <section class="clues" aria-labelledby="clues-title">
+      <h2 id="clues-title" class="visually-hidden">Clues</h2>
+      <!-- Les définitions sont ajoutées par assets/js/main.js -->
+      <div class="clues__group">
+        <h3 id="across-title" class="clues__title">Across</h3>
+        <ol id="clues-across" class="clue-list" aria-labelledby="across-title"></ol>
+      </div>
+      <div class="clues__group">
+        <h3 id="down-title" class="clues__title">Down</h3>
+        <ol id="clues-down" class="clue-list" aria-labelledby="down-title"></ol>
+      </div>
     </section>
   </main>
 
@@ -24,6 +38,7 @@
     <p>Crossword — MCO project</p>
   </footer>
 
+  <script src="assets/js/mots.js"></script>
   <script src="assets/js/grille.js"></script>
   <script src="assets/js/main.js"></script>
 </body>

@@ -10,14 +10,15 @@ Ouvrir `index.html` directement dans un navigateur (double-clic), aucune install
 
 ## Pages
 
-- `index.html` : écran du jeu, avec la grille 15×15.
+- `index.html` : écran du jeu, avec la grille 15×15 et les définitions « Across » et « Down ».
 
 ## Organisation du code
 
-- `assets/js/grille.js` : logique de la grille (modèle des cases noires, numérotation des débuts de mots). Aucun accès à la page.
-- `assets/js/main.js` : affichage de la grille dans la page.
+- `assets/js/mots.js` : liste des mots (réponses) et de leurs définitions en anglais. Pour ajouter un mot, ajouter une ligne `{ answer: "WORD", clue: "..." }` (majuscules A à Z uniquement).
+- `assets/js/grille.js` : logique de la grille (génération à partir de la liste de mots, cases noires, numérotation, liste des mots Across / Down). Aucun accès à la page.
+- `assets/js/main.js` : affichage de la grille et des définitions, sélection d'un mot.
 - `assets/css/style.css` : feuille de style unique (variables dans `:root`).
 
 ## Comment jouer
 
-Pour l'instant, la grille s'affiche avec ses cases noires et les numéros des débuts de mots. Les définitions et la saisie des lettres arriveront dans les prochaines user stories.
+À chaque ouverture de la page, une nouvelle grille est générée à partir de la liste de mots. Les définitions sont listées sous la grille (à droite sur grand écran), dans les sections « Across » (horizontal) et « Down » (vertical), précédées de leur numéro. Cliquer sur une définition surligne le mot correspondant dans la grille et met la définition en évidence. La saisie des lettres arrivera dans une prochaine user story.
