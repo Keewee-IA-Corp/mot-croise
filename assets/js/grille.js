@@ -275,6 +275,44 @@ function extractTypedLetter(value, previous) {
   return letters.length ? letters[letters.length - 1] : null;
 }
 
+/* ---------- Vérification (logique pure, sans accès au DOM) ---------- */
+
+/*
+ * Cases remplies dont la lettre ne correspond pas à la solution.
+ * Les cases vides ne sont pas considérées comme fausses.
+ * Renvoie une liste de { row, col }.
+ */
+function findWrongCells(cells, letters) {
+  var wrong = [];
+  cells.forEach(function (line) {
+    line.forEach(function (cell) {
+      var typed = letters[cell.row][cell.col];
+      if (!cell.black && typed && typed !== cell.solution) {
+        wrong.push({ row: cell.row, col: cell.col });
+      }
+    });
+  });
+  return wrong;
+}
+
+/* Vrai si toutes les cases blanches sont remplies (justes ou non). */
+function isGridFull(cells, letters) {
+  return cells.every(function (line) {
+    return line.every(function (cell) {
+      return cell.black || letters[cell.row][cell.col] !== "";
+    });
+  });
+}
+
+/* Vrai si toutes les cases blanches portent la bonne lettre. */
+function isGridSolved(cells, letters) {
+  return cells.every(function (line) {
+    return line.every(function (cell) {
+      return cell.black || letters[cell.row][cell.col] === cell.solution;
+    });
+  });
+}
+
 /* Génère une nouvelle grille : plusieurs essais, on garde celui qui place le plus de mots. */
 function buildPuzzle(words) {
   words = words || WORD_LIST;

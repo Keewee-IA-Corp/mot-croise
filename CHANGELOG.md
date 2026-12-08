@@ -1,5 +1,13 @@
 # Changelog
 
+## MCO-20261208-132015-4 — Vérifier les lettres et détecter la grille complète
+
+- `assets/js/grille.js` : fonctions de vérification sans accès au DOM (`findWrongCells`, `isGridFull`, `isGridSolved`) ; les cases vides ne comptent pas comme fausses.
+- `assets/js/main.js` : bouton « Check » qui signale chaque lettre fausse (classe `cell--wrong`, `aria-invalid`) et annonce leur nombre ; une case signalée perd son signalement dès que sa lettre est modifiée ou effacée. Quand la dernière case est remplie correctement (ou au clic sur « Check » sur une grille juste), message de réussite et cases verrouillées (lecture seule, flèches toujours utilisables). Si la grille est pleine mais fausse, un message invite à utiliser « Check ».
+- `index.html` : bouton « Check » et zone de message `aria-live` sous la grille.
+- `assets/css/style.css` : lettre fausse en rouge barrée d'un trait diagonal, grille réussie en vert, styles du bouton et des messages (nouvelles variables `--color-error*`, `--color-success*`).
+- Mise à jour du `README.md`.
+
 ## MCO-20261208-132015-3 — Saisir et effacer des lettres dans la grille
 
 - `assets/js/grille.js` : fonctions de saisie sans accès au DOM (grille des lettres du joueur, mots traversant chaque case, case suivante / précédente d'un mot, extraction de la lettre tapée).

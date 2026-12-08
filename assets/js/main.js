@@ -1,6 +1,8 @@
 /*
- * main.js — Affichage de la grille et des définitions (dessin dans le DOM), sélection et saisie.
- * La logique (génération de la grille, numérotation, mots, lettres tapées) est dans grille.js.
+ * main.js — Affichage de la grille et des définitions (dessin dans le DOM), sélection, saisie
+ * et vérification (bouton « Check », lettres fausses, message de réussite).
+ * La logique (génération de la grille, numérotation, mots, lettres tapées, comparaison
+ * avec la solution) est dans grille.js.
  */
 var DIRECTION_LABELS = { across: "Across", down: "Down" };
 var OTHER_DIRECTION = { across: "down", down: "across" };
@@ -21,6 +23,10 @@ var playerLetters = [];  // playerLetters[row][col] → lettre tapée ("" si vid
 var activeCell = null;   // { row, col } de la case où l'on écrit
 var activeDirection = "across";
 var pointerOnActiveCell = false;
+
+var puzzleCells = [];    // puzzleCells[row][col] → case de la grille (avec sa solution)
+var wrongCells = [];     // wrongCells[row][col] → true si la case est signalée fausse
+var puzzleSolved = false;
 
 function renderGrid(container, cells) {
   var table = document.createElement("table");
@@ -219,10 +225,113 @@ function focusCell(row, col) {
   }
 }
 
-/* Écrit une lettre (ou "" pour vider) dans une case : état du jeu + affichage. */
+/*
+ * Écrit une lettre (ou "" pour vider) dans une case : état du jeu + affichage.
+ * Si la case était signalée fausse et que sa lettre change, le signalement disparaît.
+ */
 function setLetter(row, col, letter) {
+  if (puzzleSolved) {
+    return;
+  }
+  var changed = playerLetters[row][col] !== letter;
   playerLetters[row][col] = letter;
   cellInputs[row][col].value = letter;
+  if (changed) {
+    setWrongMark(row, col, false);
+    if (letter) {
+      checkCompletion();
+    }
+  }
+}
+
+/* ---------- Vérification ---------- */
+
+/* Affiche ou retire le signalement « lettre fausse » d'une case. */
+function setWrongMark(row, col, wrong) {
+  if (!wrongCells[row] || wrongCells[row][col] === wrong) {
+    return;
+  }
+  wrongCells[row][col] = wrong;
+  cellElements[row][col].classList.toggle("cell--wrong", wrong);
+  if (wrong) {
+    cellInputs[row][col].setAttribute("aria-invalid", "true");
+  } else {
+    cellInputs[row][col].removeAttribute("aria-invalid");
+  }
+}
+
+function clearWrongMarks() {
+  for (var r = 0; r < GRID_SIZE; r++) {
+    for (var c = 0; c < GRID_SIZE; c++) {
+      setWrongMark(r, c, false);
+    }
+  }
+}
+
+/* Bouton « Check » : signale les lettres fausses, ou annonce la réussite. */
+function checkGrid() {
+  if (puzzleSolved) {
+    return;
+  }
+  if (isGridSolved(puzzleCells, playerLetters)) {
+    finishPuzzle();
+    return;
+  }
+  clearWrongMarks();
+  var wrong = findWrongCells(puzzleCells, playerLetters);
+  wrong.forEach(function (pos) {
+    setWrongMark(pos.row, pos.col, true);
+  });
+
+  if (wrong.length === 0) {
+    showMessage("No wrong letters so far. Keep going!", "info");
+  } else if (wrong.length === 1) {
+    showMessage("1 letter is wrong. It is marked in red in the grid.", "error");
+  } else {
+    showMessage(wrong.length + " letters are wrong. They are marked in red in the grid.", "error");
+  }
+}
+
+/* Après chaque lettre tapée : réussite automatique quand la dernière case est remplie correctement. */
+function checkCompletion() {
+  if (isGridSolved(puzzleCells, playerLetters)) {
+    finishPuzzle();
+  } else if (isGridFull(puzzleCells, playerLetters)) {
+    showMessage("The grid is full, but some letters are wrong. Press “Check” to find them.", "info");
+  }
+}
+
+/* Grille réussie : message de réussite et cases verrouillées. */
+function finishPuzzle() {
+  puzzleSolved = true;
+  clearWrongMarks();
+  cellInputs.forEach(function (line) {
+    line.forEach(function (input) {
+      if (input) {
+        input.readOnly = true;
+        input.setAttribute("aria-readonly", "true");
+      }
+    });
+  });
+  var grid = document.querySelector(".grid");
+  if (grid) {
+    grid.classList.add("grid--solved");
+  }
+  var checkButton = document.getElementById("check-button");
+  if (checkButton) {
+    checkButton.disabled = true;
+  }
+  showMessage("Congratulations! You solved the crossword.", "success");
+}
+
+/* Message de vérification (zone aria-live sous le bouton « Check »). */
+function showMessage(text, kind) {
+  var message = document.getElementById("game-message");
+  if (!message) {
+    return;
+  }
+  message.textContent = text;
+  message.className = "game-message game-message--" + kind;
 }
 
 /* Tape une lettre puis avance à la case suivante du mot. */
@@ -259,6 +368,14 @@ function handleKeyDown(event, row, col) {
   }
   var key = event.key;
 
+  if (puzzleSolved && !ARROW_MOVES[key]) {
+    // Grille réussie : les cases ne sont plus modifiables (seules les flèches restent actives).
+    if (/^[a-z]$/i.test(key) || key === "Backspace" || key === "Delete") {
+      event.preventDefault();
+    }
+    return;
+  }
+
   if (/^[a-z]$/i.test(key)) {
     event.preventDefault();
     enterLetter(row, col, key.toUpperCase());
@@ -294,6 +411,10 @@ function moveWithArrow(row, col, move) {
  */
 function handleInput(input, row, col) {
   var previous = playerLetters[row][col];
+  if (puzzleSolved) {
+    input.value = previous;
+    return;
+  }
   if (input.value === "") {
     setLetter(row, col, "");
     return;
@@ -321,7 +442,15 @@ document.addEventListener("DOMContentLoaded", function () {
   var puzzle = buildPuzzle(WORD_LIST);
   entriesByCell = indexEntriesByCell(puzzle);
   playerLetters = createLetterGrid();
+  puzzleCells = puzzle.cells;
+  wrongCells = createMatrix(false);
+  puzzleSolved = false;
   renderGrid(container, puzzle.cells);
+
+  var checkButton = document.getElementById("check-button");
+  if (checkButton) {
+    checkButton.addEventListener("click", checkGrid);
+  }
 
   clueButtons = {};
   var acrossList = document.getElementById("clues-across");

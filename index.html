@@ -18,6 +18,10 @@
       <!-- La grille est générée par assets/js/grille.js (mots de assets/js/mots.js) et affichée par assets/js/main.js -->
       <div id="grid-container" class="grid-container"></div>
       <p id="selection-status" class="selection-status" aria-live="polite">Select a square or a clue, then type letters.</p>
+      <div class="controls">
+        <button type="button" id="check-button" class="button">Check</button>
+      </div>
+      <p id="game-message" class="game-message" role="status" aria-live="polite"></p>
     </section>
 
     <section class="clues" aria-labelledby="clues-title">
