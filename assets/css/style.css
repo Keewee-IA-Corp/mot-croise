@@ -9,6 +9,7 @@
   --color-grid-line: #1d1d1f;
   --color-highlight: #ffd966;
   --color-hover: #e8eef5;
+  --color-active-cell: #f5b041;
 
   --space-xs: 0.25rem;
   --space-s: 0.5rem;
@@ -116,9 +117,49 @@ body {
   color: var(--color-text);
 }
 
+/* Champ de saisie qui remplit toute la case blanche */
+.cell__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0.15em 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-family);
+  /* 1rem minimum : évite le zoom automatique d'iOS quand le champ reçoit le focus */
+  font-size: clamp(1rem, 4vw, 1.4rem);
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  caret-color: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.cell__input:focus {
+  outline: 3px solid var(--color-accent);
+  outline-offset: -3px;
+}
+
+.cell__number {
+  z-index: 1;
+  pointer-events: none;
+}
+
 /* Mot sélectionné dans la grille */
 .cell--selected {
   background: var(--color-highlight);
+}
+
+/* Case où l'on écrit, à l'intérieur du mot sélectionné */
+.cell--active {
+  background: var(--color-active-cell);
 }
 
 /* Définition du mot sélectionné, rappelée sous la grille */

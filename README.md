@@ -15,10 +15,20 @@ Ouvrir `index.html` directement dans un navigateur (double-clic), aucune install
 ## Organisation du code
 
 - `assets/js/mots.js` : liste des mots (réponses) et de leurs définitions en anglais. Pour ajouter un mot, ajouter une ligne `{ answer: "WORD", clue: "..." }` (majuscules A à Z uniquement).
-- `assets/js/grille.js` : logique de la grille (génération à partir de la liste de mots, cases noires, numérotation, liste des mots Across / Down). Aucun accès à la page.
-- `assets/js/main.js` : affichage de la grille et des définitions, sélection d'un mot.
+- `assets/js/grille.js` : logique de la grille (génération à partir de la liste de mots, cases noires, numérotation, liste des mots Across / Down) et fonctions de saisie (lettres tapées, case suivante d'un mot). Aucun accès à la page.
+- `assets/js/main.js` : affichage de la grille et des définitions, sélection d'une case ou d'un mot, saisie et effacement des lettres.
 - `assets/css/style.css` : feuille de style unique (variables dans `:root`).
 
 ## Comment jouer
 
-À chaque ouverture de la page, une nouvelle grille est générée à partir de la liste de mots. Les définitions sont listées sous la grille (à droite sur grand écran), dans les sections « Across » (horizontal) et « Down » (vertical), précédées de leur numéro. Cliquer sur une définition surligne le mot correspondant dans la grille et met la définition en évidence. La saisie des lettres arrivera dans une prochaine user story.
+À chaque ouverture de la page, une nouvelle grille est générée à partir de la liste de mots. Les définitions sont listées sous la grille (à droite sur grand écran), dans les sections « Across » (horizontal) et « Down » (vertical), précédées de leur numéro. Cliquer sur une définition surligne le mot correspondant dans la grille et met la définition en évidence.
+
+Pour remplir la grille :
+
+- cliquer (ou toucher, sur mobile) une case blanche : elle devient la case active et le mot qui la traverse est surligné ; un second clic sur la même case change de sens (Across ↔ Down) ; les cases noires ne peuvent pas être sélectionnées ;
+- cliquer sur une définition place le curseur sur la première case vide du mot ;
+- taper une lettre de A à Z : elle s'affiche en majuscule et le curseur passe à la case suivante du mot (sur mobile, le clavier du téléphone s'ouvre automatiquement) ;
+- Retour arrière ou Suppr efface la lettre de la case ; Retour arrière sur une case déjà vide recule d'une case dans le mot et l'efface ;
+- les flèches du clavier déplacent le curseur d'une case blanche à l'autre.
+
+La vérification des lettres arrivera dans une prochaine user story.

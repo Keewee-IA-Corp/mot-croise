@@ -1,5 +1,13 @@
 # Changelog
 
+## MCO-20261208-132015-3 — Saisir et effacer des lettres dans la grille
+
+- `assets/js/grille.js` : fonctions de saisie sans accès au DOM (grille des lettres du joueur, mots traversant chaque case, case suivante / précédente d'un mot, extraction de la lettre tapée).
+- `assets/js/main.js` : chaque case blanche contient un champ de saisie (clavier physique et clavier virtuel mobile) ; les cases noires n'en ont pas et ne peuvent pas être sélectionnées. Un clic sélectionne la case et son mot (second clic : changement de sens). Une lettre A–Z s'affiche en majuscule et le curseur avance dans le mot ; Retour arrière / Suppr effacent la case ; flèches pour se déplacer. Un clic sur une définition place le curseur sur la première case vide du mot.
+- `assets/css/style.css` : style du champ de saisie (lettre centrée, taille minimale de 16 px pour éviter le zoom iOS), case active mise en évidence (`--color-active-cell`).
+- `index.html` : nouveau message d'aide sous la grille.
+- Mise à jour du `README.md`.
+
 ## MCO-20261208-132015-2 — Afficher les définitions horizontales et verticales
 
 - Ajout de `assets/js/mots.js` : liste d'une centaine de mots anglais avec leur définition.

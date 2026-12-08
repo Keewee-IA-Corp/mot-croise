@@ -221,6 +221,60 @@ function layoutToPuzzle(layout) {
   return { size: GRID_SIZE, cells: cells, across: across, down: down };
 }
 
+/* ---------- Saisie du joueur (logique pure, sans accès au DOM) ---------- */
+
+/* Grille des lettres tapées par le joueur : "" = case vide. */
+function createLetterGrid() {
+  return createMatrix("");
+}
+
+/*
+ * Pour chaque case, les mots qui la traversent : index[row][col] = { across, down }
+ * (null si aucun mot dans cette direction, ou si la case est noire).
+ */
+function indexEntriesByCell(puzzle) {
+  var index = [];
+  for (var r = 0; r < GRID_SIZE; r++) {
+    var line = [];
+    for (var c = 0; c < GRID_SIZE; c++) {
+      line.push({ across: null, down: null });
+    }
+    index.push(line);
+  }
+  puzzle.across.concat(puzzle.down).forEach(function (entry) {
+    entry.cells.forEach(function (pos) {
+      index[pos.row][pos.col][entry.direction] = entry;
+    });
+  });
+  return index;
+}
+
+/* Case suivante (step = 1) ou précédente (step = -1) dans un mot, ou null en bout de mot. */
+function neighbourInEntry(entry, row, col, step) {
+  for (var i = 0; i < entry.cells.length; i++) {
+    if (entry.cells[i].row === row && entry.cells[i].col === col) {
+      return entry.cells[i + step] || null;
+    }
+  }
+  return null;
+}
+
+/*
+ * Lettre réellement tapée dans un champ (saisie mobile) : seules les lettres A à Z comptent,
+ * en majuscules. Si le champ contient l'ancienne lettre plus la nouvelle, on garde la nouvelle.
+ * Renvoie null si aucune lettre n'a été tapée.
+ */
+function extractTypedLetter(value, previous) {
+  var letters = String(value || "").toUpperCase().match(/[A-Z]/g) || [];
+  if (letters.length > 1 && previous) {
+    var index = letters.indexOf(previous);
+    if (index !== -1) {
+      letters.splice(index, 1);
+    }
+  }
+  return letters.length ? letters[letters.length - 1] : null;
+}
+
 /* Génère une nouvelle grille : plusieurs essais, on garde celui qui place le plus de mots. */
 function buildPuzzle(words) {
   words = words || WORD_LIST;
