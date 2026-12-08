@@ -31,6 +31,12 @@ Pour remplir la grille :
 - Retour arrière ou Suppr efface la lettre de la case ; Retour arrière sur une case déjà vide recule d'une case dans le mot et l'efface ;
 - les flèches du clavier déplacent le curseur d'une case blanche à l'autre.
 
+Sur mobile :
+
+- la grille 15×15 tient entièrement dans la largeur de l'écran (dès 360 px), sans défilement horizontal ;
+- sous la grille et sa définition, le mot sélectionné s'affiche en grandes cases (44 × 44 px) : c'est là qu'on écrit au doigt. Toucher une case de la grille ou une définition sélectionne le mot et place le curseur dans ces grandes cases ; toucher une grande case y déplace le curseur. Les lettres sont les mêmes que dans la grille (et les lettres fausses y sont aussi signalées) ;
+- en paysage, la grille se cale sur la hauteur de l'écran pour rester visible en entier.
+
 Pour vérifier la grille :
 
 - le bouton « Check » signale chaque lettre fausse (en rouge, barrée d'un trait) et indique combien il y en a ; les cases vides ne sont pas signalées ;

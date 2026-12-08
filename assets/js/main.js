@@ -2,7 +2,8 @@
  * main.js — Affichage de la grille et des définitions (dessin dans le DOM), sélection, saisie
  * vérification (bouton « Check », lettres fausses, message de réussite), recommencer la même
  * grille (bouton « Reset ») et nouvelle grille (bouton « New grid », qui remet toute la partie à zéro),
- * chronomètre (démarre à la première lettre, s'arrête à la réussite, revient à 0:00 avec Reset / New grid).
+ * chronomètre (démarre à la première lettre, s'arrête à la réussite, revient à 0:00 avec Reset / New grid),
+ * rangée agrandie (le mot sélectionné en grandes cases sous la grille, pour écrire au doigt sur mobile).
  * La logique (génération de la grille, numérotation, mots, lettres tapées, comparaison
  * avec la solution) est dans grille.js.
  */
@@ -33,6 +34,15 @@ var puzzleSolved = false;
 var timerStart = null;   // instant (ms) de la première lettre saisie, null si le chronomètre attend
 var timerElapsed = 0;    // secondes écoulées (figées à la réussite)
 var timerInterval = null;
+
+// Rangée agrandie : le mot sélectionné en grandes cases sous la grille (saisie confortable au doigt).
+var stripInputs = {};    // stripInputs["row-col"] → <input> de la grande case
+var stripCells = {};     // stripCells["row-col"] → bloc de la grande case
+var lastPointerType = "mouse"; // "touch" après un appui au doigt : la saisie passe par la rangée agrandie
+
+function cellKey(row, col) {
+  return row + "-" + col;
+}
 
 /* ---------- Chronomètre ---------- */
 
@@ -146,16 +156,21 @@ function renderGrid(container, cells) {
 }
 
 /* Champ de saisie d'une case blanche : clavier physique et clavier virtuel (mobile). */
-function createCellInput(row, col, label) {
+function createLetterInput(className, label) {
   var input = document.createElement("input");
   input.type = "text";
-  input.className = "cell__input";
+  input.className = className;
   input.setAttribute("aria-label", label);
   input.setAttribute("autocomplete", "off");
   input.setAttribute("autocapitalize", "characters");
   input.setAttribute("autocorrect", "off");
   input.setAttribute("spellcheck", "false");
   input.setAttribute("enterkeyhint", "next");
+  return input;
+}
+
+function createCellInput(row, col, label) {
+  var input = createLetterInput("cell__input", label);
 
   input.addEventListener("pointerdown", function () {
     pointerOnActiveCell = isActiveCell(row, col);
@@ -170,6 +185,10 @@ function createCellInput(row, col, label) {
       selectCell(row, col, OTHER_DIRECTION[activeDirection]);
     }
     pointerOnActiveCell = false;
+    // Au doigt, les cases de la grille sont petites : on écrit dans la rangée agrandie.
+    if (lastPointerType === "touch" && activeCell) {
+      focusStripInput(activeCell.row, activeCell.col);
+    }
   });
   input.addEventListener("keydown", function (event) {
     handleKeyDown(event, row, col);
@@ -236,6 +255,113 @@ function selectEntry(entry) {
 
   showStatus(entry.number + " " + DIRECTION_LABELS[entry.direction] + ": " +
     entry.clue + " (" + entry.length + " letters)");
+  renderWordStrip(entry);
+}
+
+/* ---------- Rangée agrandie (mot sélectionné en grandes cases) ---------- */
+
+/*
+ * Affiche le mot sélectionné en grandes cases (au moins 44 × 44 px) sous la grille.
+ * Chaque grande case est reliée à sa case de la grille : même lettre, même état.
+ */
+function renderWordStrip(entry) {
+  var strip = document.getElementById("word-strip");
+  if (!strip) {
+    return;
+  }
+  var hadFocus = strip.contains(document.activeElement);
+  stripInputs = {};
+  stripCells = {};
+  strip.innerHTML = "";
+  if (!entry) {
+    strip.hidden = true;
+    return;
+  }
+
+  entry.cells.forEach(function (pos, index) {
+    var key = cellKey(pos.row, pos.col);
+    var box = document.createElement("div");
+    box.className = "strip-cell";
+    var input = createLetterInput("strip-cell__input", entry.number + " " +
+      DIRECTION_LABELS[entry.direction] + ", letter " + (index + 1) + " of " + entry.length);
+    input.value = playerLetters[pos.row][pos.col];
+    if (wrongCells[pos.row][pos.col]) {
+      box.classList.add("strip-cell--wrong");
+      input.setAttribute("aria-invalid", "true");
+    }
+    if (puzzleSolved) {
+      input.readOnly = true;
+      input.setAttribute("aria-readonly", "true");
+    }
+    if (isActiveCell(pos.row, pos.col)) {
+      box.classList.add("strip-cell--active");
+    }
+
+    input.addEventListener("focus", function () {
+      // La case appartient au mot sélectionné : on garde ce mot et on y place la case active.
+      selectCell(pos.row, pos.col, selectedEntry ? selectedEntry.direction : activeDirection);
+      input.select();
+    });
+    input.addEventListener("keydown", function (event) {
+      handleKeyDown(event, pos.row, pos.col);
+    });
+    input.addEventListener("input", function () {
+      handleInput(input, pos.row, pos.col);
+    });
+
+    box.appendChild(input);
+    strip.appendChild(box);
+    stripInputs[key] = input;
+    stripCells[key] = box;
+  });
+  strip.classList.toggle("word-strip--solved", puzzleSolved);
+  strip.hidden = false;
+
+  // Le mot a changé pendant la saisie dans la rangée : on y reste.
+  if (hadFocus && activeCell) {
+    focusStripInput(activeCell.row, activeCell.col);
+  }
+}
+
+/* Place le curseur dans la grande case de (row, col) ; renvoie false si elle n'existe pas. */
+function focusStripInput(row, col) {
+  var input = stripInputs[cellKey(row, col)];
+  if (!input) {
+    return false;
+  }
+  if (document.activeElement !== input) {
+    input.focus();
+  }
+  return true;
+}
+
+function setStripActive(row, col, active) {
+  var box = stripCells[cellKey(row, col)];
+  if (box) {
+    box.classList.toggle("strip-cell--active", active);
+  }
+}
+
+function isStripFocused() {
+  var strip = document.getElementById("word-strip");
+  return Boolean(strip && strip.contains(document.activeElement));
+}
+
+/* Verrouille (grille réussie) ou déverrouille les grandes cases. */
+function setStripReadOnly(readOnly) {
+  Object.keys(stripInputs).forEach(function (key) {
+    var input = stripInputs[key];
+    input.readOnly = readOnly;
+    if (readOnly) {
+      input.setAttribute("aria-readonly", "true");
+    } else {
+      input.removeAttribute("aria-readonly");
+    }
+  });
+  var strip = document.getElementById("word-strip");
+  if (strip) {
+    strip.classList.toggle("word-strip--solved", readOnly);
+  }
 }
 
 /* Clic sur une définition : sélectionne le mot et place le curseur sur sa première case vide. */
@@ -249,8 +375,10 @@ function startEntry(entry) {
       break;
     }
   }
-  if (isActiveCell(target.row, target.col)) {
-    selectCell(target.row, target.col, entry.direction);
+  selectCell(target.row, target.col, entry.direction);
+  // Au doigt : on écrit dans la rangée agrandie plutôt que dans les petites cases de la grille.
+  if (lastPointerType === "touch" && focusStripInput(target.row, target.col)) {
+    return;
   }
   focusCell(target.row, target.col);
 }
@@ -266,6 +394,7 @@ function selectCell(row, col, preferredDirection) {
 
   if (activeCell) {
     cellElements[activeCell.row][activeCell.col].classList.remove("cell--active");
+    setStripActive(activeCell.row, activeCell.col, false);
   }
   activeCell = { row: row, col: col };
   cellElements[row][col].classList.add("cell--active");
@@ -274,16 +403,28 @@ function selectCell(row, col, preferredDirection) {
   if (entry !== selectedEntry) {
     selectEntry(entry);
   }
+  setStripActive(row, col, true);
 }
 
 function isActiveCell(row, col) {
   return activeCell !== null && activeCell.row === row && activeCell.col === col;
 }
 
+/*
+ * Place le curseur sur une case. Si l'on écrivait dans la rangée agrandie, on y reste :
+ * la case de la grille est d'abord sélectionnée (la rangée affiche alors son mot).
+ */
 function focusCell(row, col) {
+  var fromStrip = isStripFocused();
+  if (fromStrip && focusStripInput(row, col)) {
+    return;
+  }
   var input = cellInputs[row] && cellInputs[row][col];
   if (input) {
     input.focus();
+    if (fromStrip) {
+      focusStripInput(row, col);
+    }
   }
 }
 
@@ -298,6 +439,10 @@ function setLetter(row, col, letter) {
   var changed = playerLetters[row][col] !== letter;
   playerLetters[row][col] = letter;
   cellInputs[row][col].value = letter;
+  var stripInput = stripInputs[cellKey(row, col)];
+  if (stripInput) {
+    stripInput.value = letter;
+  }
   if (changed) {
     setWrongMark(row, col, false);
     if (letter) {
@@ -316,11 +461,20 @@ function setWrongMark(row, col, wrong) {
   }
   wrongCells[row][col] = wrong;
   cellElements[row][col].classList.toggle("cell--wrong", wrong);
-  if (wrong) {
-    cellInputs[row][col].setAttribute("aria-invalid", "true");
-  } else {
-    cellInputs[row][col].removeAttribute("aria-invalid");
+  var key = cellKey(row, col);
+  if (stripCells[key]) {
+    stripCells[key].classList.toggle("strip-cell--wrong", wrong);
   }
+  [cellInputs[row][col], stripInputs[key]].forEach(function (input) {
+    if (!input) {
+      return;
+    }
+    if (wrong) {
+      input.setAttribute("aria-invalid", "true");
+    } else {
+      input.removeAttribute("aria-invalid");
+    }
+  });
 }
 
 function clearWrongMarks() {
@@ -377,6 +531,7 @@ function finishPuzzle() {
       }
     });
   });
+  setStripReadOnly(true);
   var grid = document.querySelector(".grid");
   if (grid) {
     grid.classList.add("grid--solved");
@@ -524,6 +679,7 @@ function startNewPuzzle() {
   resetTimer();
 
   renderGrid(container, puzzle.cells);
+  renderWordStrip(null);
 
   clueButtons = {};
   var acrossList = document.getElementById("clues-across");
@@ -572,6 +728,10 @@ function resetGrid() {
       }
     });
   });
+  Object.keys(stripInputs).forEach(function (key) {
+    stripInputs[key].value = "";
+  });
+  setStripReadOnly(false);
   puzzleSolved = false;
   resetTimer();
   var grid = document.querySelector(".grid");
@@ -584,6 +744,13 @@ function resetGrid() {
   }
   showMessage("The grid has been reset. All your letters were cleared.", "info");
 }
+
+// Retient le type du dernier appui (souris, doigt, stylet) pour choisir où écrire.
+document.addEventListener("pointerdown", function (event) {
+  if (event.pointerType) {
+    lastPointerType = event.pointerType;
+  }
+}, true);
 
 document.addEventListener("DOMContentLoaded", function () {
   if (!startNewPuzzle()) {

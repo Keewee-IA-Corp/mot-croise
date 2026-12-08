@@ -1,5 +1,14 @@
 # Changelog
 
+## MCO-20261208-132015-8 — Adapter le jeu au mobile
+
+Option C retenue par le Product Owner : rangée agrandie sous la grille.
+
+- `index.html` : zone « rangée agrandie » (`#word-strip`) sous la définition du mot sélectionné.
+- `assets/js/main.js` : le mot sélectionné s'affiche en grandes cases (`renderWordStrip`), reliées aux cases de la grille (même lettre, case active, lettres fausses, grille réussie verrouillée). Au doigt, toucher une case de la grille ou une définition place le curseur dans ces grandes cases ; la saisie, l'effacement et le passage à la case suivante y fonctionnent comme dans la grille. À la souris et au clavier, rien ne change.
+- `assets/css/style.css` : grandes cases de 44 × 44 px (`--strip-cell-size`) qui passent à la ligne pour les mots longs (pas de défilement horizontal) ; en paysage sur écran peu haut, la grille se cale sur la hauteur de l'écran ; tailles des lettres et numéros calculées en `vmin` pour rester lisibles après rotation ; définitions très longues coupées au lieu de déborder.
+- Mise à jour du `README.md`.
+
 ## MCO-20261208-135043 — Colorer en bleu le mot sélectionné dans la grille
 
 - `assets/css/style.css` : le mot sélectionné est surligné en bleu clair (`--color-highlight: #d4e8f9`) au lieu du jaune, et la case active du mot passe d'orange à un bleu plus soutenu (`--color-active-cell: #8fbfe8`) pour rester distincte. La définition sélectionnée dans la liste, qui partage la même variable, devient bleue elle aussi.

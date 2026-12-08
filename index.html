@@ -20,6 +20,8 @@
       <!-- La grille est générée par assets/js/grille.js (mots de assets/js/mots.js) et affichée par assets/js/main.js -->
       <div id="grid-container" class="grid-container"></div>
       <p id="selection-status" class="selection-status" aria-live="polite">Select a square or a clue, then type letters.</p>
+      <!-- Mot sélectionné en grandes cases (confort au doigt sur mobile), rempli par assets/js/main.js -->
+      <div id="word-strip" class="word-strip" role="group" aria-label="Selected word, large squares" hidden></div>
       <div class="controls">
         <button type="button" id="check-button" class="button">Check</button>
         <button type="button" id="reset-button" class="button button--secondary">Reset</button>
